@@ -1,94 +1,137 @@
-# 🛒 Fresh Cart
+# 🛒 FreshCart
 
-**Fresh Cart** is a modern, fully functional E-commerce web application built using **React.js** ⚛️. It provides users with a seamless shopping experience, including product browsing, category filtering, a dynamic cart system, and secure checkout options. ✨
+FreshCart is a grocery store web app. One Express server serves a plain HTML, CSS and JavaScript frontend and a JSON API for products, the cart and orders.
 
------
+No build step and no frontend framework. Start the server and the app runs.
 
-## 🚀 Features
+## Features
 
-  * **🔐 User Authentication**: Secure Login and Registration using JWT.
-  * **🛍️ Product Management**:
-      * Browse a wide variety of products.
-      * 🔍 Search functionality and category-based filtering.
-      * 🖼️ Detailed product views with image sliders (using Slick Carousel).
-  * **🛒 Cart System**:
-      * Add/Remove products to and from the cart.
-      * 🔢 Update quantities in real-time.
-  * **❤️ Wishlist**: Save favorite items for future purchases.
-  * **💳 Payment Integration**:
-      * Supports **Stripe** for online credit card payments.
-      * 💵 Support for **Cash on Delivery (COD)**.
-  * **📦 Order History**: Track previous orders and their status.
-  * **📱 Responsive Design**: Fully optimized for mobile, tablet, and desktop views using **Tailwind CSS**.
+- **Product catalog** — 31 grocery items in 6 categories: Fruits, Vegetables, Dairy, Bakery, Beverages and Snacks.
+- **Search and filter** — search by name, description or category, and filter by category.
+- **Cart** — add items, change quantities, remove items, clear the cart, and see item count and total price.
+- **Checkout** — enter name, email, phone and address, then place the order.
+- **Order history** — list all orders and open one order.
+- **Responsive layout** — works on phone, tablet and desktop.
 
------
+The cart and orders are kept in memory. Restarting the server clears them.
 
-## 🛠️ Technologies Used
+## Tech stack
 
-  * **Frontend**: React.js ⚛️, Tailwind CSS 🎨, Bootstrap 🅱️.
-  * **State Management**: Context API 🏗️ (for global state like Cart and User).
-  * **Data Fetching**: Axios 📡, TanStack Query (React Query) ⚡.
-  * **Form Handling**: Formik & Yup ✅ (for validation).
-  * **Routing**: React Router DOM 🛣️.
-  * **Utilities**: React Hot Toast 🍞, Slick Carousel 🎠, Font Awesome 🚩.
+| Part | Used |
+| --- | --- |
+| Server | Node.js, Express 4 |
+| Frontend | HTML, CSS, vanilla JavaScript (`public/`) |
+| IDs | `uuid` |
+| CORS | `cors` |
+| Lint and test | Deno 1.x (`deno lint`, `deno test -A`) |
 
------
-
-## 🏁 Getting Started
+## Getting started
 
 ### Prerequisites
 
-  * **Node.js** (v14 or higher) 🟢
-  * **npm** or **yarn** 📦
+- Node.js 18 or later
+- npm
 
-### Installation
+### Install and run
 
-1.  **Clone the repository** 👥
-
-    ```bash
-    git clone https://github.com/mrbhavikpandit/Fresh-Cart.git
-    cd Fresh-Cart
-    ```
-
-2.  **Install dependencies** 🛠️
-
-    ```bash
-    npm install
-    ```
-
-3.  **Environment Variables** 🔑
-    Create a `.env` file in the root directory and add your API base URL:
-
-    ```env
-    REACT_APP_BASE_URL=https://ecommerce.routemisr.com
-    ```
-
-4.  **Start the development server** 🚀
-
-    ```bash
-    npm start
-    ```
-
-    Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) to view it in the browser\! 🌐
-
------
-
-## 📁 Project Structure
-
-```text
-src/
-├── 🧱 Components/     # Reusable UI components (Navbar, Footer, Product)
-├── 🧠 Context/        # Context API files (CartContext, UserContext)
-├── 🎣 Hooks/          # Custom React hooks
-├── 📄 Pages/          # Main page components (Home, Cart, Login, Register)
-├── 🛣️ App.js          # Main application component & Routing
-└── 🏁 index.js        # Entry point
+```bash
+git clone https://github.com/panditbhavik15/Fresh-Cart.git
+cd Fresh-Cart
+npm install
+npm start
 ```
 
-## 📄 License
+Open <http://localhost:3000>.
 
-This project is open-source and available under the [MIT License](https://www.google.com/search?q=LICENSE). 📜
+### Change the port
 
------
+The server reads one setting, `PORT`. The default is `3000`. Set it in your shell before you start the server:
 
-*Created with ❤️ by [Bhavik Pandit](https://www.google.com/search?q=https://github.com/mrbhavikpandit)*
+```bash
+PORT=4000 npm start
+```
+
+`.env.example` lists that setting for hosting services that load a `.env` file. Node.js does not read a `.env` file by itself, so a `.env` file alone changes nothing.
+
+The server has no other settings. There is no database, no login and no payment provider.
+
+## Project structure
+
+```
+Fresh-Cart/
+├── server.js              # Express app: static files, API routes, SPA fallback
+├── package.json
+├── deno.json              # Lint and test settings for CI
+├── data/
+│   └── products.js        # Product catalog (in-memory data)
+├── routes/
+│   ├── products.js        # /api/products
+│   ├── cart.js            # /api/cart
+│   └── orders.js          # /api/orders
+├── public/
+│   ├── index.html         # Single page
+│   ├── css/styles.css
+│   └── js/app.js          # All frontend logic
+├── tests/
+│   └── products.test.js   # Deno tests for the product data
+└── .github/workflows/deno.yml
+```
+
+## API
+
+Base path: `/api`. All responses are JSON with a `success` field.
+
+### Products
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/products` | List products. Query: `category`, `search`. |
+| `GET` | `/api/products/categories` | List the category names. |
+| `GET` | `/api/products/:id` | One product, or 404. |
+
+### Cart
+
+| Method | Path | Body | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/cart` | — | Cart items with subtotals, item count and total. |
+| `POST` | `/api/cart` | `{ "productId": "f1", "quantity": 1 }` | Add an item or increase its quantity. |
+| `PUT` | `/api/cart/:productId` | `{ "quantity": 3 }` | Set the quantity. Zero or less removes the item. |
+| `DELETE` | `/api/cart/:productId` | — | Remove one item. |
+| `DELETE` | `/api/cart` | — | Clear the cart. |
+
+### Orders
+
+| Method | Path | Body | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/orders` | `{ "name": "", "email": "", "phone": "", "address": "" }` | Place an order from the current cart and clear the cart. |
+| `GET` | `/api/orders` | — | List orders, newest first. |
+| `GET` | `/api/orders/:id` | — | One order, or 404. |
+
+Example:
+
+```bash
+curl http://localhost:3000/api/products?category=Dairy
+```
+
+## Lint and test
+
+The CI workflow runs Deno lint and Deno tests. You can run the same steps locally:
+
+```bash
+deno lint
+deno test -A
+```
+
+`deno.json` keeps lint out of `public/` (browser code) and lets the Node server use Node globals. `npm test` is not defined.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). For a security problem, read [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Author
+
+Bhavik Pandit — <https://github.com/panditbhavik15>

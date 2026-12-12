@@ -27,7 +27,7 @@ router.get("/", (req, res) => {
 });
 
 // GET /api/products/categories — list unique categories
-router.get("/categories", (req, res) => {
+router.get("/categories", (_req, res) => {
   const categories = [...new Set(products.map((p) => p.category))];
   res.json({ success: true, data: categories });
 });

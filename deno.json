@@ -1,0 +1,11 @@
+{
+  "lint": {
+    "exclude": ["public/"],
+    "rules": {
+      "exclude": ["no-node-globals"]
+    }
+  },
+  "test": {
+    "include": ["tests/"]
+  }
+}

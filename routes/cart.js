@@ -6,7 +6,7 @@ const products = require("../data/products");
 let cart = [];
 
 // GET /api/cart — get cart with computed totals
-router.get("/", (req, res) => {
+router.get("/", (_req, res) => {
   const enriched = cart.map((item) => {
     const product = products.find((p) => p.id === item.productId);
     return {
@@ -80,7 +80,7 @@ router.delete("/:productId", (req, res) => {
 });
 
 // DELETE /api/cart — clear cart
-router.delete("/", (req, res) => {
+router.delete("/", (_req, res) => {
   cart = [];
   res.json({ success: true, message: "Cart cleared" });
 });

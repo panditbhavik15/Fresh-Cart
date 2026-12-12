@@ -57,7 +57,7 @@ router.post("/", (req, res) => {
 });
 
 // GET /api/orders — list all orders
-router.get("/", (req, res) => {
+router.get("/", (_req, res) => {
   res.json({
     success: true,
     data: orders.sort(
